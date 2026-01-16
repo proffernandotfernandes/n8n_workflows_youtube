@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oferta de preço</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { width: 100%; max-width: 800px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .header { text-align: left; padding-bottom: 20px; border-bottom: 2px solid #005A9C; }
+        .header h1 { color: #005A9C; margin: 0; }
+        .quote-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .quote-table th, .quote-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .quote-table th { background-color: #f2f2f2; font-weight: bold; }
+        .quote-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .text-right { text-align: right; }
+        .footer { margin-top: 30px; font-size: 0.9em; color: #777; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Proposta</h1>
+
+        <p>[Saudação]</p>
+        <p>Segue uma proposta de compra</p>
+
+        <table class="quote-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Descrição</th>
+                    <th class="text-right">Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- repita para cada item-->
+                <tr>
+                    <td class="text-right">[Código]</td>
+                    <td class="text-right">[Descrição] </td>
+                    <td class="text-right"> R$ [Preço] </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table style="width: 100%; margin-top: 20px;">
+            <tr>
+                <td style="text-align: right; font-weight: bold; font-size: 1.2em;">
+                   Total:  R$ [Soma Total]
+                </td>
+            </tr>
+        </table>
+
+        <div class="footer">
+            <p><strong>Observações:</strong></p>
+            <ul>
+                <li>Proposta válida por 7 dias</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

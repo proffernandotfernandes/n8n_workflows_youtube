@@ -1,0 +1,334 @@
+{
+  "name": "Cotação Cartas Pokemon",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        -192
+      ],
+      "id": "43dd3e29-62d1-40e7-b58a-788151f8299f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        -128
+      ],
+      "id": "9c957087-bf18-4a93-8f39-f7911d4f7b26",
+      "name": "LerCaixaEntrada",
+      "webhookId": "972ed62d-1bc5-4a92-a6c3-903ce62af10e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "svU4puWv40SBNOvT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc8bc3fa-45f2-42dd-bf22-a476cf9a1ce7",
+              "name": "threadId",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "7f4dbea5-7147-4cc7-acf1-13467700c7de",
+              "name": "From",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "c8c6a588-78ad-489e-aa6c-d34161fbd5b1",
+              "name": "Subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "b095e8b4-ce49-4f5f-894e-d56b89551ce4",
+              "name": "snippet",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        -128
+      ],
+      "id": "17f4fd10-05f9-4eee-9661-f6a6edf4471d",
+      "name": "EmailFormatado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "777a52f5-6f89-48ff-a70b-1651754401b5",
+              "leftValue": "={{ $json.Subject.toUpperCase() }}",
+              "rightValue": "COTAÇÃO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c4bc23e4-7f0a-4277-9506-c848103c6bf7",
+              "leftValue": "={{ $json.Subject.toUpperCase() }}",
+              "rightValue": "QUOTAÇÃO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "bb8102a6-9866-478f-a36e-5ef111d0a65c",
+              "leftValue": "={{ $json.Subject.toUpperCase() }}",
+              "rightValue": "ORÇAMENTO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        -128
+      ],
+      "id": "ee594548-a91c-4615-97f4-402b6b7e8d23",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Faça uma cotação com base nos dados do email abaixo:\n\nEmail do Remetente:  {{ $json.From }}\nAssunto: {{ $json.Subject }}\nCorpo do Email: {{ $json.snippet }}",
+        "options": {
+          "systemMessage": "**OBJETIVO :** Criar uma cotação de preços de cartas pokemon como um documento HTML completo, no mesmo idioma do usuário do e-mail.\n\n**REGRAS:**\n1.  **DETECTAR O IDIOMA .** Primeira tarefa.\n2.  **RESPONDA NO IDIOMA DETECTADO.** Todo o conteúdo deverá ser no idioma detectado.\n3.  **SAÍDA EM HTML:** O documento final DEVE ser um documento HTML completo começando com `<!DOCTYPE html>` e terminando com`</html>`. Use o HTML definido aqui como modelo.\n4. Somente ofereça o orçamento às cartas solicitadas pelo usuário. Não adicionar cartas não solicitadas.\n\n\n** MODELO HTML (USE ESTE PADRÃO):**\n\n<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Oferta de preço</title>\n    <style>\n        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n        .container { width: 100%; max-width: 800px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }\n        .header { text-align: left; padding-bottom: 20px; border-bottom: 2px solid #005A9C; }\n        .header h1 { color: #005A9C; margin: 0; }\n        .quote-table { width: 100%; border-collapse: collapse; margin-top: 20px; }\n        .quote-table th, .quote-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }\n        .quote-table th { background-color: #f2f2f2; font-weight: bold; }\n        .quote-table tr:nth-child(even) { background-color: #f9f9f9; }\n        .text-right { text-align: right; }\n        .footer { margin-top: 30px; font-size: 0.9em; color: #777; }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"header\">\n            <h1>Proposta</h1>\n\n        <p>[Saudação]</p>\n        <p>Segue uma proposta de compra</p>\n\n        <table class=\"quote-table\">\n            <thead>\n                <tr>\n                    <th>Código</th>\n                    <th>Descrição</th>\n                    <th class=\"text-right\">Preço</th>\n                </tr>\n            </thead>\n            <tbody>\n                <!-- repita para cada item-->\n                <tr>\n                    <td class=\"text-right\">[Código]</td>\n                    <td class=\"text-right\">[Descrição] </td>\n                    <td class=\"text-right\"> R$ [Preço] </td>\n                </tr>\n            </tbody>\n        </table>\n\n        <table style=\"width: 100%; margin-top: 20px;\">\n            <tr>\n                <td style=\"text-align: right; font-weight: bold; font-size: 1.2em;\">\n                   Total:  R$ [Soma Total]\n                </td>\n            </tr>\n        </table>\n\n        <div class=\"footer\">\n            <p><strong>Observações:</strong></p>\n            <ul>\n                <li>[Validade da proposta]</li>\n            </ul>\n        </div>\n    </div>\n</body>\n</html>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        304,
+        -224
+      ],
+      "id": "1cdb1d0b-bca0-409c-a261-3fa41c4a0947",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        16
+      ],
+      "id": "21c6b0fd-f3b2-41ca-b0fe-356f4fc965cd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8A2K6jWha8l75S2K",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dbJSzonlSlnMyyQFBzhc8Othfmok4HCtiGYiAXUXDSo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "52da9e8a-1938-4f0d-a4c0-68f3475a3816",
+      "name": "Consultar Base Excel",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SLE0tsg2bbSrCrYs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('EmailFormatado').item.json.threadId }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -224
+      ],
+      "id": "14a6dc40-ea31-47a4-8f18-473e85670ef7",
+      "name": "Reply to a message",
+      "webhookId": "82c20f47-fb69-44e2-a566-4be96d4ccf4d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "svU4puWv40SBNOvT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        -48
+      ],
+      "id": "08ba8848-665f-4b56-806d-5b52c31541ff",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "LerCaixaEntrada": {
+      "main": [
+        [
+          {
+            "node": "EmailFormatado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmailFormatado": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Base Excel": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "LerCaixaEntrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "a7c10749-912f-47bd-8019-ba84c9534a9f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f2390a2bd4c09f83de82fad57590e99ca024b929d422dc00d62b2e237bed5b3"
+  },
+  "id": "uAhGwsxhw7wFKzSHGSIUy",
+  "tags": []
+}
